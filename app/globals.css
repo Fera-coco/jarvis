@@ -302,3 +302,38 @@ ul{margin:0;padding:0;list-style:none}
 .duost svg{color:#FFC800;fill:#FFC800;stroke:#FFC800}
 .duost b{font:700 24px var(--font-display),sans-serif;font-variant-numeric:tabular-nums}
 .duon{margin:12px 0 0;font-size:14px;opacity:.92}
+
+/* ---- Hey JARVIS ---- */
+.jorb{position:fixed;right:22px;bottom:24px;z-index:25;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#8FA6FF,#3358FF 55%,#1D2FA8);box-shadow:0 12px 30px -8px rgba(51,88,255,.7)}
+.jorb .core,.jorb .ring{display:none}
+.jorb svg{position:relative}
+.jorb.wake{animation:breathe 2.6s ease-in-out infinite}
+.jorb.listening,.jorb.speaking{background:radial-gradient(circle at 35% 30%,#FFB4DA,#FF4FA3 55%,#C2186B)}
+@keyframes breathe{50%{box-shadow:0 0 0 10px rgba(51,88,255,.18),0 12px 30px -8px rgba(51,88,255,.7)}}
+@media(max-width:820px){.jorb{bottom:calc(82px + env(safe-area-inset-bottom));right:16px;width:58px;height:58px}}
+.wakechip{position:fixed;right:96px;bottom:40px;z-index:25;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:999px;font-size:13px;font-weight:500}
+.wakechip i{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:beat 1.6s infinite}
+@media(max-width:820px){.wakechip{bottom:calc(98px + env(safe-area-inset-bottom));right:84px}}
+.jvo{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:16px}
+.jvo .sc{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(29,47,168,.94),rgba(10,6,20,.97));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:fade .3s}
+.jbox{position:relative;width:min(460px,100%);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;animation:rise .4s}
+.jx{position:absolute;right:0;top:0;color:#fff}
+.bigorb{position:relative;width:180px;height:180px;border:0;background:none;cursor:pointer;margin:20px 0 6px}
+.bigorb .core{position:absolute;inset:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FFC93D 20%,#FF4FA3 55%,#3358FF);box-shadow:0 0 60px rgba(255,79,163,.6);transition:transform .3s}
+.bigorb .ring{position:absolute;inset:20px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.bigorb .r2{inset:6px;border-color:rgba(92,242,214,.35)}.bigorb .r3{inset:-8px;border-color:rgba(255,201,61,.25)}
+.bigorb.listening .core{animation:throb 1s ease-in-out infinite}
+.bigorb.listening .ring{animation:wave 1.6s ease-out infinite}.bigorb.listening .r2{animation-delay:.4s}.bigorb.listening .r3{animation-delay:.8s}
+.bigorb.thinking .core{animation:spin 1.2s linear infinite;background:conic-gradient(#FFC93D,#FF4FA3,#3358FF,#5CF2D6,#FFC93D)}
+.bigorb.speaking .core{animation:talk .35s ease-in-out infinite alternate}
+.bigorb.speaking .ring{animation:wave 1.2s ease-out infinite}
+@keyframes throb{50%{transform:scale(1.12)}}
+@keyframes wave{from{transform:scale(.85);opacity:1}to{transform:scale(1.25);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes talk{to{transform:scale(1.08)}}
+.jstate{margin:0;font:700 14px var(--font-body);letter-spacing:.04em;opacity:.75}
+.jheard{margin:0;font-size:16px;opacity:.85;font-style:italic}
+.jreply{margin:4px 0 0;font:700 clamp(19px,2.4vw,24px)/1.3 var(--font-display),sans-serif;text-wrap:balance}
+.jtry{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.jtry button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:13px}
+.jbox .btn{background:#fff;color:#1B1420}.jbox .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
