@@ -23,6 +23,7 @@ export interface Task {
   done_at: string | null;
   created_by: string;
   created_at: string;
+  rollovers: number;
 }
 
 export interface Note {
@@ -50,12 +51,60 @@ export interface ImportantDate {
   kind: string | null;
 }
 
+export interface Habit {
+  id: string;
+  name: string;
+  color: string;
+  sort: number;
+  archived: boolean;
+}
+
+export interface HabitLog {
+  id: string;
+  habit_id: string;
+  day: string;
+}
+
+export interface Journal {
+  id: string;
+  day: string;
+  mood: number | null;
+  body: string;
+  created_at: string;
+}
+
+export type Stage = "lead" | "quoted" | "paid" | "delivered" | "lost";
+export interface Client {
+  id: string;
+  name: string;
+  service: string | null;
+  stage: Stage;
+  amount: number | null;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Card {
+  id: string;
+  front: string;
+  back: string;
+  box: number;
+  due: string;
+  reviews: number;
+}
+
 export interface Data {
   projects: Project[];
   tasks: Task[];
   notes: Note[];
   sessions: Session[];
   dates: ImportantDate[];
+  habits: Habit[];
+  habitLogs: HabitLog[];
+  journal: Journal[];
+  clients: Client[];
+  cards: Card[];
 }
 
-export type View = "today" | "projects" | "tasks" | "dump" | "french" | "claude";
+export type View = "today" | "projects" | "tasks" | "dump" | "french" | "life" | "claude";

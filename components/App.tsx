@@ -5,6 +5,12 @@ import { Auth } from "./Auth";
 import { Mind, type MindHandle } from "./Mind";
 import { TaskItem } from "./TaskItem";
 import { Assistant } from "./Assistant";
+import { TaskEditor, ProjectEditor } from "./Editors";
+import { Pipeline } from "./Pipeline";
+import { Life } from "./Life";
+import { Flashcards } from "./Flashcards";
+import { Recap } from "./Recap";
+import { Voice } from "./Voice";
 import { useAuth, useJarvis, type Jarvis, type Signal } from "@/lib/useJarvis";
 import { supabase } from "@/lib/supabase";
 import { addDays, BADGES, doneDay, dueLabel, inkOn, parseDay, safeUrl, sessionXp, sortOpen, stats, taskXp, today, XP } from "@/lib/logic";
@@ -16,6 +22,7 @@ const VIEWS: { id: View; label: string; icon: string }[] = [
   { id: "tasks", label: "Tasks", icon: "list" },
   { id: "dump", label: "Dump", icon: "brain" },
   { id: "french", label: "French", icon: "globe" },
+  { id: "life", label: "Life", icon: "flame" },
   { id: "claude", label: "Claude", icon: "spark" },
 ];
 const RANK: Record<Priority, number> = { high: 0, med: 1, low: 2 };
@@ -37,6 +44,8 @@ function Shell({ userId }: { userId: string }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [openP, setOpenP] = useState<string | null>(null);
   const [lvlUp, setLvlUp] = useState<number | null>(null);
+  const [editTask, setEditTask] = useState<Task | null>(null);
+  const [editProject, setEditProject] = useState<Project | "new" | null>(null);
   const mind = useRef<MindHandle>(null);
   const lvlRef = useRef<HTMLDivElement>(null);
 
@@ -111,7 +120,7 @@ function Shell({ userId }: { userId: string }) {
 
   const hour = new Date().getHours();
   const hello = (hour < 5 ? "Up late, " : hour < 12 ? "Good morning, " : hour < 17 ? "Good afternoon, " : "Good evening, ") + "Fera";
-  const common = { data, P, onToggle, onDelete: j.removeTask, openProject: setOpenP };
+  const common = { data, P, onToggle, onDelete: j.removeTask, openProject: setOpenP, onEdit: setEditTask };
 
   return (
     <div className="app">
@@ -142,17 +151,20 @@ function Shell({ userId }: { userId: string }) {
         {j.state === "loading" ? <div className="loading">Loading your mind...</div> : (
           <>
             <section className={"view" + (view === "today" ? " on" : "")}>
-              <Today {...common} st={st} mind={mind} active={view === "today"} />
+              <Today {...common} st={st} mind={mind} active={view === "today"} recap={<Recap j={j} onEdit={setEditTask} toast={toast} />} />
             </section>
-            {view === "projects" && <section className="view on"><Projects {...common} /></section>}
+            {view === "projects" && <section className="view on"><Projects {...common} newProject={() => setEditProject("new")} /><Pipeline j={j} toast={toast} /></section>}
             {view === "tasks" && <section className="view on"><Tasks {...common} j={j} toast={toast} /></section>}
-            {view === "dump" && <section className="view on"><Dump j={j} toast={toast} /></section>}
+            {view === "dump" && <section className="view on"><Voice j={j} toast={toast} /><Dump j={j} toast={toast} /></section>}
             {view === "french" && <section className="view on"><French {...common} j={j} toast={toast} fire={() => mind.current?.fire("french")} /></section>}
+            {view === "life" && <section className="view on"><Life j={j} toast={toast} /></section>}
             {view === "claude" && <section className="view on"><Assistant toast={toast} /></section>}
           </>
         )}
       </main>
-      {openP && <Drawer {...common} id={openP} close={() => setOpenP(null)} addTask={j.addTask} toast={toast} />}
+      {openP && <Drawer {...common} id={openP} close={() => setOpenP(null)} addTask={j.addTask} toast={toast} editProject={(p) => setEditProject(p)} />}
+      {editTask && <TaskEditor t={editTask} j={j} onClose={() => setEditTask(null)} />}
+      {editProject && <ProjectEditor p={editProject === "new" ? undefined : editProject} j={j} onClose={() => setEditProject(null)} />}
       {lvlUp && (
         <div className="lvlup on" role="dialog" aria-modal="true" aria-label="Level up">
           <div className="box"><div style={{ fontSize: 15, opacity: 0.9 }}>Level up</div><b>{lvlUp}</b><div>Your mind just grew a little brighter.</div><button className="btn" onClick={() => setLvlUp(null)}>Keep going</button></div>
@@ -169,6 +181,7 @@ type Common = {
   onToggle: (t: Task, e: React.MouseEvent) => void;
   onDelete: (id: string) => void;
   openProject: (id: string) => void;
+  onEdit: (t: Task) => void;
 };
 
 function ProjectCard({ p, tasks, onOpen }: { p: Project; tasks: Task[]; onOpen: () => void }) {
@@ -185,7 +198,7 @@ function ProjectCard({ p, tasks, onOpen }: { p: Project; tasks: Task[]; onOpen: 
   );
 }
 
-function Today({ data, P, onToggle, onDelete, openProject, st, mind, active }: Common & { st: ReturnType<typeof stats>; mind: React.RefObject<MindHandle | null>; active: boolean }) {
+function Today({ data, P, onToggle, onDelete, openProject, onEdit, st, mind, active, recap }: Common & { st: ReturnType<typeof stats>; mind: React.RefObject<MindHandle | null>; active: boolean; recap: React.ReactNode }) {
   const [now, setNow] = useState(new Date());
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(i); }, []);
   const t = today();
@@ -219,13 +232,14 @@ function Today({ data, P, onToggle, onDelete, openProject, st, mind, active }: C
         </div>
         <div className="card quests">
           <h2><Icon name="trophy" style={{ color: "var(--sun)" }} />Today&apos;s quests<span className="n lbl">Top 3 by priority</span></h2>
-          <ul>{quests.length ? quests.map((x) => <TaskItem key={x.id} t={x} project={P(x.project_id)} onToggle={onToggle} />) : <li className="empty" style={{ color: "inherit" }}>No quests. Add a task to start your day.</li>}</ul>
+          <ul>{quests.length ? quests.map((x) => <TaskItem key={x.id} t={x} project={P(x.project_id)} onToggle={onToggle} onEdit={onEdit} />) : <li className="empty" style={{ color: "inherit" }}>No quests. Add a task to start your day.</li>}</ul>
         </div>
         <div className="card">
           <h2><Icon name="cal" style={{ color: "var(--coral)" }} />Due and overdue<span className="n">{dueNow.length} total</span></h2>
-          <ul>{rest.length ? rest.map((x) => <TaskItem key={x.id} t={x} project={P(x.project_id)} onToggle={onToggle} onDelete={onDelete} />) : <li className="empty">Nothing else due today. Lovely.</li>}</ul>
+          <ul>{rest.length ? rest.map((x) => <TaskItem key={x.id} t={x} project={P(x.project_id)} onToggle={onToggle} onDelete={onDelete} onEdit={onEdit} />) : <li className="empty">Nothing else due today. Lovely.</li>}</ul>
         </div>
       </div>
+      <div style={{ marginTop: 18 }}>{recap}</div>
       <div className="prail">{data.projects.map((p) => <ProjectCard key={p.id} p={p} tasks={data.tasks} onOpen={() => openProject(p.id)} />)}</div>
       <div className="row2">
         <div className="card">
@@ -242,7 +256,7 @@ function Today({ data, P, onToggle, onDelete, openProject, st, mind, active }: C
         </div>
         <div className="card">
           <h2><Icon name="check" style={{ color: "var(--teal)" }} />Recent wins</h2>
-          <ul>{wins.length ? wins.map((x) => <TaskItem key={x.id} t={x} project={P(x.project_id)} onToggle={onToggle} />) : <li className="empty">Your finished tasks will land here.</li>}</ul>
+          <ul>{wins.length ? wins.map((x) => <TaskItem key={x.id} t={x} project={P(x.project_id)} onToggle={onToggle} onEdit={onEdit} />) : <li className="empty">Your finished tasks will land here.</li>}</ul>
         </div>
       </div>
       <div className="card" style={{ marginTop: 18 }}>
@@ -259,17 +273,20 @@ function Today({ data, P, onToggle, onDelete, openProject, st, mind, active }: C
   );
 }
 
-function Projects({ data, openProject }: Common) {
+function Projects({ data, openProject, newProject }: Common & { newProject: () => void }) {
   return (
     <>
-      <h2 style={{ fontSize: "clamp(24px,3vw,32px)", marginBottom: 6 }}>Your projects</h2>
-      <p className="lbl" style={{ margin: "0 0 18px" }}>Each one is a lobe of the mind on Home. Tap to open.</p>
-      <div className="pgrid">{data.projects.map((p) => <ProjectCard key={p.id} p={p} tasks={data.tasks} onOpen={() => openProject(p.id)} />)}</div>
+      <div className="pipehd" style={{ marginBottom: 18 }}>
+        <div><h2 style={{ fontSize: "clamp(24px,3vw,32px)", marginBottom: 6 }}>Your projects</h2>
+        <p className="lbl" style={{ margin: 0 }}>Each one is a lobe of the mind on Home. Tap to open.</p></div>
+        <button className="btn" onClick={newProject}><Icon name="plus" />Project</button>
+      </div>
+      <div className="pgrid" style={{ marginBottom: 18 }}>{data.projects.map((p) => <ProjectCard key={p.id} p={p} tasks={data.tasks} onOpen={() => openProject(p.id)} />)}</div>
     </>
   );
 }
 
-function Drawer({ id, data, onToggle, onDelete, close, addTask, toast }: Common & { id: string; close: () => void; addTask: Jarvis["addTask"]; toast: (s: string) => void }) {
+function Drawer({ id, data, onToggle, onDelete, onEdit, close, addTask, toast, editProject }: Common & { id: string; close: () => void; addTask: Jarvis["addTask"]; toast: (s: string) => void; editProject: (p: Project) => void }) {
   const p = data.projects.find((x) => x.id === id);
   const [v, setV] = useState("");
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -284,6 +301,7 @@ function Drawer({ id, data, onToggle, onDelete, close, addTask, toast }: Common 
       <div className="pane">
         <div className="ph" style={{ ["--c" as string]: p.color, color: inkOn(p.color) }}>
           <button ref={closeRef} className="ico x" style={{ color: "inherit" }} onClick={close} aria-label="Close"><Icon name="x" /></button>
+          <button className="ico x" style={{ color: "inherit", right: 60 }} onClick={() => { close(); editProject(p); }} aria-label="Edit project"><Icon name="pen" /></button>
           <h2 id="dTitle">{p.name}</h2>
           <div style={{ opacity: 0.92 }}>{p.status}</div>
           <div className="bar" style={{ marginTop: 14 }}><i style={{ width: pc + "%" }} /></div>
@@ -300,15 +318,15 @@ function Drawer({ id, data, onToggle, onDelete, close, addTask, toast }: Common 
             <input value={v} onChange={(e) => setV(e.target.value)} placeholder={"Add a task to " + p.name} aria-label="New task" />
             <button className="btn" aria-label="Add"><Icon name="plus" /></button>
           </form>
-          <div><h3 style={{ fontSize: 15, marginBottom: 4 }}>Open</h3><ul>{op.length ? op.map((t) => <TaskItem key={t.id} t={t} project={p} hideProject onToggle={onToggle} onDelete={onDelete} />) : <li className="empty">All clear here.</li>}</ul></div>
-          {dn.length > 0 && <div><h3 style={{ fontSize: 15, marginBottom: 4 }}>Done</h3><ul>{dn.map((t) => <TaskItem key={t.id} t={t} project={p} hideProject onToggle={onToggle} onDelete={onDelete} />)}</ul></div>}
+          <div><h3 style={{ fontSize: 15, marginBottom: 4 }}>Open</h3><ul>{op.length ? op.map((t) => <TaskItem key={t.id} t={t} project={p} hideProject onToggle={onToggle} onDelete={onDelete} onEdit={onEdit} />) : <li className="empty">All clear here.</li>}</ul></div>
+          {dn.length > 0 && <div><h3 style={{ fontSize: 15, marginBottom: 4 }}>Done</h3><ul>{dn.map((t) => <TaskItem key={t.id} t={t} project={p} hideProject onToggle={onToggle} onDelete={onDelete} onEdit={onEdit} />)}</ul></div>}
         </div>
       </div>
     </div>
   );
 }
 
-function Tasks({ data, P, onToggle, onDelete, j, toast }: Common & { j: Jarvis; toast: (s: string, b?: string) => void }) {
+function Tasks({ data, P, onToggle, onDelete, onEdit, j, toast }: Common & { j: Jarvis; toast: (s: string, b?: string) => void }) {
   const [f, setF] = useState<"open" | "today" | "claude" | "done">("open");
   const [title, setTitle] = useState("");
   const [proj, setProj] = useState(data.projects[0]?.id ?? "");
@@ -318,7 +336,7 @@ function Tasks({ data, P, onToggle, onDelete, j, toast }: Common & { j: Jarvis; 
   const t = today();
   const open = sortOpen(data.tasks.filter((x) => !x.done));
   const done = data.tasks.filter((x) => x.done).sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
-  const item = (x: Task) => <TaskItem key={x.id} t={x} project={P(x.project_id)} onToggle={onToggle} onDelete={onDelete} />;
+  const item = (x: Task) => <TaskItem key={x.id} t={x} project={P(x.project_id)} onToggle={onToggle} onDelete={onDelete} onEdit={onEdit} />;
   const groups: [string, Task[]][] = [
     ["Overdue", open.filter((x) => x.due && x.due < t)],
     ["Today", open.filter((x) => x.due === t)],
@@ -402,7 +420,7 @@ function Dump({ j, toast }: { j: Jarvis; toast: (s: string) => void }) {
   );
 }
 
-function French({ data, onToggle, onDelete, P, j, toast, fire }: Common & { j: Jarvis; toast: (s: string, b?: string) => void; fire: () => void }) {
+function French({ data, onToggle, onDelete, onEdit, P, j, toast, fire }: Common & { j: Jarvis; toast: (s: string, b?: string) => void; fire: () => void }) {
   const [min, setMin] = useState(20);
   const [topic, setTopic] = useState("");
   const goals = data.tasks.filter((t) => t.project_id === "french" && !t.recur);
@@ -453,8 +471,9 @@ function French({ data, onToggle, onDelete, P, j, toast, fire }: Common & { j: J
           </ul>
         </div>
       </div>
+      <div style={{ marginTop: 18 }}><Flashcards j={j} toast={toast} /></div>
       <div className="row2">
-        <div className="card"><h2>A2 goals<span className="n">French project tasks</span></h2><ul>{sortOpen(data.tasks.filter((t) => t.project_id === "french")).map((t) => <TaskItem key={t.id} t={t} project={P(t.project_id)} hideProject onToggle={onToggle} onDelete={onDelete} />)}</ul></div>
+        <div className="card"><h2>A2 goals<span className="n">French project tasks</span></h2><ul>{sortOpen(data.tasks.filter((t) => t.project_id === "french")).map((t) => <TaskItem key={t.id} t={t} project={P(t.project_id)} hideProject onToggle={onToggle} onDelete={onDelete} onEdit={onEdit} />)}</ul></div>
         <div className="card">
           <h2>Vocabulary and corrections</h2>
           {vocab.length ? vocab.map((n) => <div className="when" key={n.id}><div className="tt"><b>{n.title}</b><span className="meta" style={{ whiteSpace: "pre-wrap" }}>{n.body}</span></div></div>) : <p className="empty">No vocabulary saved yet.</p>}

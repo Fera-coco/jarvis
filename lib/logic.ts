@@ -48,16 +48,31 @@ export function streakOf(days: Set<string>) {
   return s;
 }
 
+export const XP_HABIT = 5, XP_JOURNAL = 10, XP_CARD = 2, XP_CLIENT = 50;
+// A free build is a portfolio piece, not a paying client
+export const isWon = (c: { stage: string; amount: number | null }) => (c.stage === "paid" || c.stage === "delivered") && c.amount !== 0;
+
 export function stats(d: Data) {
   const done = d.tasks.filter((t) => t.done);
-  const xp = done.reduce((a, t) => a + taskXp(t), 0) + d.sessions.reduce((a, s) => a + sessionXp(s), 0);
+  const xp =
+    done.reduce((a, t) => a + taskXp(t), 0) +
+    d.sessions.reduce((a, s) => a + sessionXp(s), 0) +
+    d.habitLogs.length * XP_HABIT +
+    new Set(d.journal.map((j) => j.day)).size * XP_JOURNAL +
+    d.cards.reduce((a, c) => a + c.reviews, 0) * XP_CARD +
+    d.clients.filter((c) => isWon(c)).length * XP_CLIENT;
   let level = 1, need = 120, rem = xp;
   while (rem >= need) {
     rem -= need;
     level++;
     need = 120 + level * 30;
   }
-  const days = new Set<string>([...done.map(doneDay).filter(Boolean) as string[], ...d.sessions.map((s) => s.day)]);
+  const days = new Set<string>([
+    ...(done.map(doneDay).filter(Boolean) as string[]),
+    ...d.sessions.map((s) => s.day),
+    ...d.habitLogs.map((h) => h.day),
+    ...d.journal.map((j) => j.day),
+  ]);
   return { xp, level, rem, need, streak: streakOf(days), done: done.length };
 }
 
@@ -88,5 +103,15 @@ export const BADGES = [
   { id: "bonjour", name: "Bonjour", desc: "Log 3 French sessions", icon: "globe", color: "#3358FF", test: (d: Data) => d.sessions.length >= 3 },
   { id: "oc", name: "Open Call hero", desc: "Finish 5 Open Call tasks", icon: "trophy", color: "#FFB800", test: (d: Data) => d.tasks.filter((t) => t.done && t.project_id === "opencall").length >= 5 },
   { id: "duo", name: "Tag team", desc: "Claude finished a task", icon: "link", color: "#FF4FA3", test: (d: Data) => d.tasks.some((t) => t.done && t.done_by === "claude") },
+  { id: "pipeline", name: "Rainmaker", desc: "3 paid studio clients", icon: "trophy", color: "#FF5A4E", test: (d: Data) => d.clients.filter((c) => isWon(c)).length >= 3 },
+  { id: "cards", name: "Mot a mot", desc: "25 flashcard reviews", icon: "globe", color: "#3358FF", test: (d: Data) => d.cards.reduce((a, c) => a + c.reviews, 0) >= 25 },
+  { id: "habit", name: "Habit hero", desc: "7 day habit streak", icon: "flame", color: "#00B39B", test: (d: Data) => streakOf(new Set(d.habitLogs.map((h) => h.day))) >= 7 },
   { id: "owl", name: "Night owl", desc: "Finish a task after midnight", icon: "moon", color: "#7CC520", test: (d: Data) => d.tasks.some((t) => t.done && t.done_at && new Date(t.done_at).getHours() < 4) },
 ] as const;
+
+// Leitner boxes: days until the next review
+export const BOX_DAYS = [0, 1, 3, 7, 14, 30, 60];
+
+export const naira = (n: number | null) => (!n ? "" : "₦" + Math.round(n).toLocaleString("en-GB"));
+
+export const PALETTE = ["#FF5A4E", "#FFB800", "#FF4FA3", "#3358FF", "#FF8A1F", "#00B39B", "#7CC520", "#8B5CF6", "#1B1420"];
