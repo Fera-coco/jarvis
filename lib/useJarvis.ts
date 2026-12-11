@@ -5,7 +5,7 @@ import { supabase } from "./supabase";
 import { BOX_DAYS, addDays, nextDue, today, XP } from "./logic";
 import type { Card, Data, Note, Priority, Recur, Session, Task } from "./types";
 
-const EMPTY: Data = { projects: [], tasks: [], notes: [], sessions: [], dates: [], habits: [], habitLogs: [], journal: [], clients: [], cards: [] };
+const EMPTY: Data = { projects: [], tasks: [], notes: [], sessions: [], dates: [], habits: [], habitLogs: [], journal: [], clients: [], cards: [], duo: [] };
 
 // database table -> key in Data
 export const TABLES = {
@@ -19,6 +19,7 @@ export const TABLES = {
   journal_entries: "journal",
   clients: "clients",
   cards: "cards",
+  duolingo_daily: "duo",
 } as const satisfies Record<string, keyof Data>;
 export type Table = keyof typeof TABLES;
 type Row = { id: string };
@@ -34,6 +35,7 @@ const ORDER: Record<Table, [string, boolean]> = {
   journal_entries: ["created_at", false],
   clients: ["created_at", true],
   cards: ["created_at", true],
+  duolingo_daily: ["day", false],
 };
 
 export type Signal = { kind: "toast"; text: string; badge?: string } | { kind: "fire"; project: string | null };

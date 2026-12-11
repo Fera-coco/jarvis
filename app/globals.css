@@ -292,3 +292,13 @@ ul{margin:0;padding:0;list-style:none}
 .kind{flex:none;min-height:32px;padding:0 10px;border-radius:999px;border:0;font-weight:700;font-size:12px;cursor:pointer}
 .kind.todo{background:var(--sun);color:#1B1420}.kind.idea{background:var(--pink);color:#fff}.kind.thought{background:var(--cobalt);color:#fff}
 .voice .ico{color:inherit}
+
+.duo{background:#58CC02;color:#fff}
+.duo h2{color:#fff;font-size:22px;margin:0}
+.duohd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.duo .btn{background:#fff;color:#2B7A00}
+.duost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.duost div{background:rgba(0,0,0,.14);border-radius:16px;padding:12px;display:flex;flex-direction:column;font-size:13px}
+.duost svg{color:#FFC800;fill:#FFC800;stroke:#FFC800}
+.duost b{font:700 24px var(--font-display),sans-serif;font-variant-numeric:tabular-nums}
+.duon{margin:12px 0 0;font-size:14px;opacity:.92}

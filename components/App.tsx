@@ -11,6 +11,7 @@ import { Life } from "./Life";
 import { Flashcards } from "./Flashcards";
 import { Recap } from "./Recap";
 import { Voice } from "./Voice";
+import { Duolingo } from "./Duolingo";
 import { useAuth, useJarvis, type Jarvis, type Signal } from "@/lib/useJarvis";
 import { supabase } from "@/lib/supabase";
 import { addDays, BADGES, doneDay, dueLabel, inkOn, parseDay, safeUrl, sessionXp, sortOpen, stats, taskXp, today, XP } from "@/lib/logic";
@@ -471,7 +472,7 @@ function French({ data, onToggle, onDelete, onEdit, P, j, toast, fire }: Common 
           </ul>
         </div>
       </div>
-      <div style={{ marginTop: 18 }}><Flashcards j={j} toast={toast} /></div>
+      <div className="row2"><Duolingo j={j} toast={toast} /><Flashcards j={j} toast={toast} /></div>
       <div className="row2">
         <div className="card"><h2>A2 goals<span className="n">French project tasks</span></h2><ul>{sortOpen(data.tasks.filter((t) => t.project_id === "french")).map((t) => <TaskItem key={t.id} t={t} project={P(t.project_id)} hideProject onToggle={onToggle} onDelete={onDelete} onEdit={onEdit} />)}</ul></div>
         <div className="card">

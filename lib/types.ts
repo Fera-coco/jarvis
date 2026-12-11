@@ -94,6 +94,17 @@ export interface Card {
   reviews: number;
 }
 
+export interface DuoDay {
+  id: string;
+  day: string;
+  streak: number | null;
+  total_xp: number | null;
+  french_xp: number | null;
+  start_french_xp: number | null;
+  courses: { lang: string; title: string; xp: number }[];
+  synced_at: string;
+}
+
 export interface Data {
   projects: Project[];
   tasks: Task[];
@@ -105,6 +116,7 @@ export interface Data {
   journal: Journal[];
   clients: Client[];
   cards: Card[];
+  duo: DuoDay[];
 }
 
 export type View = "today" | "projects" | "tasks" | "dump" | "french" | "life" | "claude";
