@@ -1,5 +1,5 @@
 // JARVIS service worker: fast start, offline shell. Data always comes live from Supabase.
-const VERSION = "jarvis-v1";
+const VERSION = "jarvis-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -41,4 +41,22 @@ self.addEventListener("fetch", (e) => {
       }).catch(() => caches.match("/"))
     );
   }
+});
+
+// Reminders
+self.addEventListener("push", (e) => {
+  let d = { title: "JARVIS", body: "You have things waiting.", url: "/" };
+  try { d = { ...d, ...e.data.json() }; } catch {}
+  e.waitUntil(self.registration.showNotification(d.title, { body: d.body, tag: d.tag, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: d.url || "/" } }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) if ("focus" in c) { c.navigate(url); return c.focus(); }
+      return self.clients.openWindow(url);
+    })
+  );
 });

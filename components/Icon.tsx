@@ -19,6 +19,7 @@ const P: Record<string, React.ReactNode> = {
   search: (<><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></>),
   copy: (<><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></>),
   cal: (<><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>),
+  pen: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />,
   share: <path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />,
 };
 
