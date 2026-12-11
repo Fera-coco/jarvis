@@ -12,6 +12,7 @@ import { Flashcards } from "./Flashcards";
 import { Recap } from "./Recap";
 import { Voice } from "./Voice";
 import { Duolingo } from "./Duolingo";
+import { JarvisVoice } from "./JarvisVoice";
 import { useAuth, useJarvis, type Jarvis, type Signal } from "@/lib/useJarvis";
 import { supabase } from "@/lib/supabase";
 import { addDays, BADGES, doneDay, dueLabel, inkOn, parseDay, safeUrl, sessionXp, sortOpen, stats, taskXp, today, XP } from "@/lib/logic";
@@ -61,6 +62,7 @@ function Shell({ userId }: { userId: string }) {
   }, [toast]);
 
   const j = useJarvis(userId, emit);
+  const go = useCallback((v: View) => { window.location.hash = v; }, []);
   const { data } = j;
   const st = useMemo(() => stats(data), [data]);
   const P = useCallback((id: string | null) => data.projects.find((p) => p.id === id), [data.projects]);
@@ -171,6 +173,7 @@ function Shell({ userId }: { userId: string }) {
           <div className="box"><div style={{ fontSize: 15, opacity: 0.9 }}>Level up</div><b>{lvlUp}</b><div>Your mind just grew a little brighter.</div><button className="btn" onClick={() => setLvlUp(null)}>Keep going</button></div>
         </div>
       )}
+      <JarvisVoice j={j} go={go} toast={toast} />
       <div>{toasts.map((t) => <div key={t.id} className="toast" role="status">{t.badge && <b>{t.badge}</b>}{t.text}</div>)}</div>
     </div>
   );
