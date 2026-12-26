@@ -48,7 +48,7 @@ export function streakOf(days: Set<string>) {
   return s;
 }
 
-export const XP_HABIT = 5, XP_JOURNAL = 10, XP_CARD = 2, XP_CLIENT = 50;
+export const XP_HABIT = 5, XP_JOURNAL = 10, XP_CARD = 2, XP_CLIENT = 50, XP_PLAN = 15;
 // A free build is a portfolio piece, not a paying client
 export const isWon = (c: { stage: string; amount: number | null }) => (c.stage === "paid" || c.stage === "delivered") && c.amount !== 0;
 
@@ -60,7 +60,8 @@ export function stats(d: Data) {
     d.habitLogs.length * XP_HABIT +
     new Set(d.journal.map((j) => j.day)).size * XP_JOURNAL +
     d.cards.reduce((a, c) => a + c.reviews, 0) * XP_CARD +
-    d.clients.filter((c) => isWon(c)).length * XP_CLIENT;
+    d.clients.filter((c) => isWon(c)).length * XP_CLIENT +
+    d.plan.filter((c) => c.done && c.slot < 8).length * XP_PLAN;
   let level = 1, need = 120, rem = xp;
   while (rem >= need) {
     rem -= need;

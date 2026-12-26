@@ -12,7 +12,7 @@ Fera's personal AI command centre. A Next.js PWA with a living 3D mind, XP rewar
 
 ## Data
 
-Tables: `projects`, `tasks`, `notes`, `study_sessions`, `important_dates`, `messages`.
+Tables: `projects`, `tasks`, `notes`, `study_sessions`, `important_dates`, `messages`, `plan_cells` (the yearly 3x3 plan: area 0-7, slot 8 is the area name, 0-7 its actions).
 Every table has row level security, so you only ever see your own rows.
 Sign-up is locked to Fera's two emails by a trigger on `auth.users`.
 

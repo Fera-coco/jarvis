@@ -105,6 +105,19 @@ export interface DuoDay {
   synced_at: string;
 }
 
+export interface PlanCell {
+  id: string;
+  year: number;
+  area: number; // 0-7
+  slot: number; // 8 = the area's name, 0-7 = its actions
+  text: string;
+  done: boolean;
+  done_at: string | null;
+  focus_month: string | null;
+  task_id: string | null;
+  created_at: string;
+}
+
 export interface Data {
   projects: Project[];
   tasks: Task[];
@@ -117,6 +130,7 @@ export interface Data {
   clients: Client[];
   cards: Card[];
   duo: DuoDay[];
+  plan: PlanCell[];
 }
 
-export type View = "today" | "projects" | "tasks" | "dump" | "french" | "life" | "claude";
+export type View = "today" | "projects" | "tasks" | "dump" | "french" | "life" | "plan" | "claude";
