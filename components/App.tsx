@@ -8,6 +8,7 @@ import { Assistant } from "./Assistant";
 import { TaskEditor, ProjectEditor } from "./Editors";
 import { Pipeline } from "./Pipeline";
 import { Life } from "./Life";
+import { Plan } from "./Plan";
 import { Flashcards } from "./Flashcards";
 import { Recap } from "./Recap";
 import { Voice } from "./Voice";
@@ -25,6 +26,7 @@ const VIEWS: { id: View; label: string; icon: string }[] = [
   { id: "dump", label: "Dump", icon: "brain" },
   { id: "french", label: "French", icon: "globe" },
   { id: "life", label: "Life", icon: "flame" },
+  { id: "plan", label: "Plan", icon: "plan" },
   { id: "claude", label: "Claude", icon: "spark" },
 ];
 const RANK: Record<Priority, number> = { high: 0, med: 1, low: 2 };
@@ -161,6 +163,7 @@ function Shell({ userId }: { userId: string }) {
             {view === "dump" && <section className="view on"><Voice j={j} toast={toast} /><Dump j={j} toast={toast} /></section>}
             {view === "french" && <section className="view on"><French {...common} j={j} toast={toast} fire={() => mind.current?.fire("french")} /></section>}
             {view === "life" && <section className="view on"><Life j={j} toast={toast} /></section>}
+            {view === "plan" && <section className="view on"><Plan j={j} toast={toast} /></section>}
             {view === "claude" && <section className="view on"><Assistant toast={toast} /></section>}
           </>
         )}
